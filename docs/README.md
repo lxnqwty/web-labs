@@ -15,11 +15,16 @@
 | ЛР9 | PostgreSQL и SQL | [lab-09.md](reports/lab-09.md) |
 | ЛР10 | EF Core | [lab-10.md](reports/lab-10.md) |
 | ЛР11 | Вход и доступ | [lab-11.md](reports/lab-11.md) · [Матрица ролей](role-matrix.md) |
+| ЛР12 | Сквозная сборка | [lab-12.md](reports/lab-12.md) · [Чеклист приёмки](acceptance-check.md) · [Известные ограничения](known-defects.md) |
 
 ## Проектная документация
+
 - [Заявка на тему](project-proposal.md)
 - [Модель данных](data-model.md)
 - [Архитектура](architecture.md)
 - [Контракт REST API](api-contract.md)
 - [Матрица требований](requirements-matrix.md)
 - [Коллекция Postman](api-collection/tickets.postman_collection.json)
+- [SQL-схема](../db/schema.sql)
+- [Начальные данные](../db/seed.sql)
+- [SQL-запросы](../db/queries.sql)
