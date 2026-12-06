@@ -19,6 +19,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.Property(x => x.FullName).HasColumnName("full_name").HasMaxLength(160).IsRequired();
             entity.Property(x => x.Login).HasColumnName("login").HasMaxLength(80).IsRequired();
             entity.Property(x => x.Role).HasColumnName("role").HasMaxLength(20).IsRequired();
+            entity.Property(x => x.PasswordHash).HasColumnName("password_hash").HasMaxLength(500).IsRequired();
             entity.HasIndex(x => x.Login).IsUnique().HasDatabaseName("IX_users_login");
             entity.HasCheckConstraint("users_role_check", "role IN ('Student', 'Reviewer', 'Manager')");
         });

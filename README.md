@@ -2,82 +2,62 @@
 
 **Автор:** Карабаев Андрей Маратович · **Группа:** ТРИС-1-23 · **КГЭУ**
 
-Учебный веб-проект для ведения цифрового профиля студента и учёта его образовательной, научной и проектной активности. Студент добавляет записи об активности, а преподаватель или проверяющий может назначить исполнителя и обработать запись с помощью статусов.
+Учебный веб-проект для ведения цифрового профиля студента.
 
-**Технологии:** Vue 3, Vite, Vue Router, ASP.NET Core Web API (.NET 8), Entity Framework Core 8, PostgreSQL.
+**Технологии:** Vue 3, Vite, Vue Router, ASP.NET Core Web API (.NET 8), EF Core 8, PostgreSQL.
 
 ## Запуск frontend
 
 Требуется Node.js и npm.
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+    cd frontend
+    npm install
+    npm run dev
 
-Откройте адрес Vite: [http://localhost:5173](http://localhost:5173). Проверка production-сборки:
-
-```bash
-npm run build
-```
+Откройте http://localhost:5173. Production-сборка: npm run build.
 
 ## Запуск backend
 
-Требуется .NET SDK 8.0 и PostgreSQL. Перед запуском создайте базу `course_profile_app` (например, командой `CREATE DATABASE course_profile_app;` в SQL-клиенте) и задайте строку подключения через переменную окружения.
+Требуется .NET SDK 8.0 и PostgreSQL. Создайте базу course_profile_app и задайте строку подключения и JWT secret длиной не менее 32 байт.
 
-**PowerShell:**
+PowerShell:
 
-```powershell
-$env:ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=course_profile_app;Username=postgres;Password=ВАШ_ПАРОЛЬ"
-```
+    $env:ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=course_profile_app;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+    $env:Jwt__Key="LOCAL_ONLY_CHANGE_THIS_TO_A_RANDOM_SECRET_32_BYTES_MIN"
 
-**Bash:**
+Bash:
 
-```bash
-export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=course_profile_app;Username=postgres;Password=ВАШ_ПАРОЛЬ"
-```
+    export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=course_profile_app;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+    export Jwt__Key="LOCAL_ONLY_CHANGE_THIS_TO_A_RANDOM_SECRET_32_BYTES_MIN"
 
-Затем выполните:
+Из каталога backend:
 
-```bash
-cd backend
-dotnet restore
-dotnet tool install --global dotnet-ef --version 8.0.11
-dotnet ef database update
-dotnet run
-```
+    dotnet restore
+    dotnet tool install --global dotnet-ef --version 8.0.11
+    dotnet ef database update
+    dotnet run
 
-Если `dotnet-ef` уже установлен, повторная установка не требуется. Backend запускается по адресу, указанному в выводе `dotnet run`; Swagger в Development доступен по пути `/swagger`. Для локального хранения секрета можно использовать .NET User Secrets. Не добавляйте пароли в Git.
+Не добавляйте секреты и реальные пароли в Git. Swagger в Development доступен по /swagger.
+
+## Учебные аккаунты
+
+| Логин | Пароль | Роль |
+|---|---|---|
+| andrey.student | Student123! | Student |
+| ivan.reviewer | Reviewer123! | Reviewer |
+| maria.manager | Manager123! | Manager |
+
+Пароли только для локального стенда; в БД хранятся хэши ASP.NET Identity PasswordHasher.
 
 ## Функциональность
 
-- просмотр списка активностей;
-- создание записи с названием, категорией и описанием;
-- назначение проверяющего;
-- изменение статуса с проверкой допустимых переходов;
-- хранение данных в PostgreSQL через EF Core.
+- просмотр активностей;
+- создание записи студентом;
+- назначение проверяющего менеджером;
+- изменение статуса назначенным проверяющим;
+- JWT-вход и серверная проверка ролей;
+- хранение в PostgreSQL через EF Core.
 
-## Архитектура и структура
+## Документация
 
-Frontend на Vue обращается к REST API ASP.NET Core. Backend использует EF Core для чтения и изменения данных PostgreSQL. SQL-схема и учебные запросы находятся в `db/`, конфигурация модели EF Core и миграции — в `backend/`, документация — в `docs/`.
-
-## Основные API-маршруты
-
-| Метод | Путь | Назначение |
-|---|---|---|
-| `GET` | `/api/tickets` | Получить список активностей |
-| `GET` | `/api/tickets/{id}` | Получить одну активность |
-| `POST` | `/api/tickets` | Создать активность |
-| `PATCH` | `/api/tickets/{id}/assignee` | Назначить проверяющего |
-| `PATCH` | `/api/tickets/{id}/status` | Изменить статус |
-
-Полные форматы запросов и ответов приведены в [контракте API](docs/api-contract.md).
-
-## Документация и лабораторные работы
-
-Каталог лабораторных работ ЛР1–ЛР10 и проектных документов: [docs/README.md](docs/README.md).
-
-## Текущие ограничения
-
-Заголовок `X-User-Id` используется как учебный идентификатор пользователя и не является полноценной аутентификацией: клиент может подменить его. Не используйте текущую демонстрационную схему как готовую систему разграничения доступа в production. Автоматический ИИ-анализ профиля обозначен как направление дальнейшего развития и не заявляется как реализованная функция.
+Отчёты ЛР1–ЛР11 и проектные материалы: [docs/README.md](docs/README.md).

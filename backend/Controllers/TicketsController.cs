@@ -1,101 +1,15 @@
+using System.Security.Claims;
 using backend.Dtos;
 using backend.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
 namespace backend.Controllers;
-
-[ApiController]
-[Route("api/tickets")]
-public sealed class TicketsController(
-    TicketService ticketService,
-    ILogger<TicketsController> logger) : ControllerBase
-{
-    [HttpGet]
-    public IActionResult GetAll()
-    {
-        try
-        {
-            return Ok(ticketService.GetAll());
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(exception, "GetTickets failed; error={ErrorType}", exception.GetType().Name);
-            return Problem(statusCode: 500, title: "Не удалось обработать запрос.");
-        }
-    }
-
-    [HttpGet("{id:int}")]
-    public IActionResult GetById(int id)
-    {
-        try
-        {
-            var ticket = ticketService.GetById(id);
-            return ticket is null
-                ? Problem(statusCode: 404, title: "Заявка не найдена.")
-                : Ok(ticket);
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(exception, "GetTicket failed; ticketId={TicketId}; error={ErrorType}", id, exception.GetType().Name);
-            return Problem(statusCode: 500, title: "Не удалось обработать запрос.");
-        }
-    }
-
-    [HttpPost]
-    public IActionResult Create(CreateTicketRequest request)
-    {
-        try
-        {
-            var ticket = ticketService.Create(request);
-            return CreatedAtAction(nameof(GetById), new { id = ticket.Id }, ticket);
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(exception, "CreateTicket failed; error={ErrorType}", exception.GetType().Name);
-            return Problem(statusCode: 500, title: "Не удалось обработать запрос.");
-        }
-    }
-
-    [HttpPatch("{id:int}/assignee")]
-    public IActionResult Assign(int id, AssignTicketRequest request)
-    {
-        try
-        {
-            var ticket = ticketService.Assign(id, request.AssigneeUserId);
-            return ticket is null
-                ? Problem(statusCode: 404, title: "Заявка не найдена.")
-                : Ok(ticket);
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(exception, "AssignTicket failed; ticketId={TicketId}; error={ErrorType}", id, exception.GetType().Name);
-            return Problem(statusCode: 500, title: "Не удалось обработать запрос.");
-        }
-    }
-
-    [HttpPatch("{id:int}/status")]
-    public IActionResult ChangeStatus(int id, ChangeTicketStatusRequest request)
-    {
-        try
-        {
-            if (ticketService.GetById(id) is null)
-                return Problem(statusCode: 404, title: "Заявка не найдена.");
-
-            int? currentUserId = int.TryParse(Request.Headers["X-User-Id"], out var parsedUserId)
-                ? parsedUserId
-                : null;
-
-            var succeeded = ticketService.TryChangeStatus(
-                id, request.Status, currentUserId, out var ticket, out var error);
-
-            return succeeded
-                ? Ok(ticket)
-                : Problem(statusCode: 409, title: "Конфликт состояния заявки.", detail: error);
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(exception, "ChangeTicketStatus failed; ticketId={TicketId}; error={ErrorType}", id, exception.GetType().Name);
-            return Problem(statusCode: 500, title: "Не удалось обработать запрос.");
-        }
-    }
+[ApiController,Authorize,Route("api/tickets")]
+public sealed class TicketsController(TicketService s,ILogger<TicketsController> log):ControllerBase{
+ int UserId=>int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+ [HttpGet] public IActionResult GetAll()=>Ok(s.GetAll());
+ [HttpGet("{id:int}")] public IActionResult GetById(int id){var x=s.GetById(id);return x is null?NotFound():Ok(x);}
+ [HttpPost,Authorize(Roles="Student")] public IActionResult Create(CreateTicketRequest r){try{var x=s.Create(r,UserId);return CreatedAtAction(nameof(GetById),new{id=x.Id},x);}catch(Exception e){log.LogError(e,"Create failed");return Problem(statusCode:500);}}
+ [HttpPatch("{id:int}/assignee"),Authorize(Roles="Manager")] public IActionResult Assign(int id,AssignTicketRequest r){var x=s.Assign(id,r.AssigneeUserId,out var error);return x is not null?Ok(x):error=="Заявка не найдена."?NotFound():BadRequest(new{title=error});}
+ [HttpPatch("{id:int}/status"),Authorize(Roles="Reviewer")] public IActionResult ChangeStatus(int id,ChangeTicketStatusRequest r){var current=s.GetById(id);if(current is null)return NotFound();if(current.AssigneeUserId!=UserId)return Forbid();return s.TryChangeStatus(id,r.Status,UserId,out var x,out var error)?Ok(x):Conflict(new{title=error});}
 }

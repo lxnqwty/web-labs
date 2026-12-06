@@ -1,18 +1,4 @@
 <script setup>
-import { ref } from 'vue'
-const login = ref({ username: '', password: '' })
-const submitted = ref(false)
-function submitLogin() { submitted.value = true }
+import{ref}from'vue';import{useRoute,useRouter}from'vue-router';import{login}from'../api/tickets.js';import{setSession}from'../auth.js';const credentials=ref({login:'',password:''}),error=ref(''),busy=ref(false),route=useRoute(),router=useRouter();async function submit(){if(busy.value)return;busy.value=true;error.value='';try{const x=await login(credentials.value);setSession(x);await router.replace(typeof route.query.redirect==='string'?route.query.redirect:'/')}catch(e){error.value=e.status===401?'Неверный логин или пароль.':e.message||'Не удалось выполнить вход.'}finally{busy.value=false}}
 </script>
-<template>
-  <section class="login-area">
-    <div class="login-card"><div class="brand-mark">П</div><small>С РАДОСТЬЮ ВИДИМ ВАС СНОВА</small><h1>Вход в профиль</h1><p>Войдите, чтобы управлять своими активностями.</p>
-      <form @submit.prevent="submitLogin">
-        <div class="field"><label for="login">Логин</label><input id="login" v-model="login.username" name="login" autocomplete="username" placeholder="Введите логин" required></div>
-        <div class="field"><label for="password">Пароль</label><input id="password" v-model="login.password" name="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required></div>
-        <button class="primary" type="submit">Войти в систему →</button>
-      </form>
-      <small class="login-note">{{ submitted ? 'Демонстрационный режим: серверная авторизация ещё не подключена.' : 'Демонстрационный экран · авторизация пока не подключена' }}</small>
-    </div>
-  </section>
-</template>
+<template><section class="login-area"><div class="login-card"><div class="brand-mark">П</div><small>ЗАЩИЩЁННЫЙ ДОСТУП</small><h1>Вход в профиль</h1><p>Введите учебные учётные данные.</p><form @submit.prevent="submit"><div class="field"><label for="login">Логин</label><input id="login" v-model.trim="credentials.login" autocomplete="username" required></div><div class="field"><label for="password">Пароль</label><input id="password" v-model="credentials.password" type="password" autocomplete="current-password" required></div><p v-if="error" class="api-form-error" role="alert">{{error}}</p><button class="primary" type="submit" :disabled="busy">{{busy?'Входим…':'Войти в систему →'}}</button></form><small class="login-note">JWT-сессия хранится до закрытия вкладки.</small></div></section></template>
