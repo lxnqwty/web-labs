@@ -10,6 +10,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IAppInfoService, AppInfoService>();
@@ -31,14 +32,18 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 app.UseCors("Frontend");
 app.MapControllers();
 
-app.MapGet("/health", async (AppDbContext db) =>
+app.MapGet("/health", () => Results.Text("ok")).WithName("Health");
+
+app.MapGet("/ready", async (AppDbContext db) =>
 {
     var canConnect = await db.Database.CanConnectAsync();
-    return canConnect ? Results.Text("ok") : Results.Problem("PostgreSQL недоступен.", statusCode: 503);
-}).WithName("Health");
+    return canConnect ? Results.Ok(new { status = "ready" }) : Results.Problem("PostgreSQL недоступен.", statusCode: 503);
+}).WithName("Ready");
 
 app.MapGet("/info", (IAppInfoService infoService) =>
     Results.Ok(infoService.GetInfo())).WithName("GetInfo");

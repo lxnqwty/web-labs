@@ -13,14 +13,19 @@ public sealed class TicketService(AppDbContext db, IConfiguration configuration)
     public IReadOnlyList<TicketResponse> GetAll() =>
         db.Activities.AsNoTracking()
             .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
-            .ToList()
-            .Select(ToResponse)
+            .Select(x => new TicketResponse(
+                x.Id, x.Number, x.Title, x.CategoryId,
+                x.Description, x.Status, x.AssigneeUserId))
             .ToArray();
 
     public TicketResponse? GetById(int id)
     {
-        var ticket = db.Activities.AsNoTracking().FirstOrDefault(x => x.Id == id);
-        return ticket is null ? null : ToResponse(ticket);
+        return db.Activities.AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(x => new TicketResponse(
+                x.Id, x.Number, x.Title, x.CategoryId,
+                x.Description, x.Status, x.AssigneeUserId))
+            .FirstOrDefault();
     }
 
     public TicketResponse Create(CreateTicketRequest request)
