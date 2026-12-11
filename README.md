@@ -56,12 +56,6 @@ cd frontend
 Copy-Item .env.example .env
 ~~~
 
-Убедитесь, что в frontend/.env заданы:
-~~~dotenv
-VITE_USE_MOCK=false
-VITE_API_BASE_URL=http://localhost:5000
-~~~
-
 Затем в том же каталоге frontend выполните:
 ~~~bash
 npm install
