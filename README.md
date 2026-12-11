@@ -29,12 +29,6 @@ $env:ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=cou
 $env:Jwt__Key="LOCAL_ONLY_CHANGE_THIS_TO_A_RANDOM_SECRET_32_BYTES_MIN"
 ~~~
 
-Bash:
-~~~bash
-export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=course_profile_app;Username=postgres;Password=ВАШ_ПАРОЛЬ"
-export Jwt__Key="LOCAL_ONLY_CHANGE_THIS_TO_A_RANDOM_SECRET_32_BYTES_MIN"
-~~~
-
 В первом терминале:
 ~~~bash
 cd backend
@@ -44,7 +38,14 @@ dotnet ef database update
 dotnet run
 ~~~
 
-Если dotnet-ef уже установлен, повторная установка не требуется. Backend запускается на http://localhost:5000. Swagger доступен по http://localhost:5000/swagger. Проверка процесса: http://localhost:5000/health. Проверка доступности PostgreSQL: http://localhost:5000/ready.
+Backend запускается на http://localhost:5000.
+
+Swagger доступен по http://localhost:5000/swagger. 
+
+Проверка процесса: http://localhost:5000/health. 
+
+Проверка доступности PostgreSQL: http://localhost:5000/ready.
+
 
 ## 3. Настройка frontend
 Во втором терминале из корня репозитория:
@@ -53,12 +54,6 @@ PowerShell:
 ~~~powershell
 cd frontend
 Copy-Item .env.example .env
-~~~
-
-Bash:
-~~~bash
-cd frontend
-cp .env.example .env
 ~~~
 
 Убедитесь, что в frontend/.env заданы:
@@ -73,7 +68,7 @@ npm install
 npm run dev
 ~~~
 
-Откройте http://localhost:5173. Для production-сборки выполните npm run build.
+Откройте http://localhost:5173.
 
 ## 4. Учебные аккаунты
 | Логин | Пароль | Роль |
@@ -82,7 +77,7 @@ npm run dev
 | ivan.reviewer | Reviewer123! | Reviewer |
 | maria.manager | Manager123! | Manager |
 
-Учётные данные предназначены только для локального учебного стенда. В PostgreSQL хранятся хэши ASP.NET Identity PasswordHasher.
+Учётные данные предназначены только для локального учебного стенда.
 
 ## 5. Документация
 - Каталог отчётов ЛР1–ЛР13 и проектных материалов: docs/README.md.
