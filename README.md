@@ -50,10 +50,10 @@ Swagger доступен по http://localhost:5000/swagger.
 ## 3. Настройка frontend
 Во втором терминале из корня репозитория:
 
-PowerShell:
+Во втором терминале:
 ~~~powershell
 cd frontend
-Copy-Item .env.example .env
+copy .env.example .env
 ~~~
 
 Затем в том же каталоге frontend выполните:
