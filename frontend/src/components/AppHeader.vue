@@ -6,7 +6,7 @@ const router = useRouter()
 function logout() { clearSession(); router.replace('/login') }
 </script>
 <template>
-  <aside class="sidebar">
+  <aside v-if="auth?.token" class="sidebar">
     <router-link class="brand" to="/"><span class="brand-mark">П</span><span><strong>Профиль</strong><small>цифровая среда студента</small></span></router-link>
     <p class="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</p>
     <nav aria-label="Основная навигация">
