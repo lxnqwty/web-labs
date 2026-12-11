@@ -23,12 +23,6 @@ CREATE DATABASE course_profile_app;
 ## 2. Настройка backend
 Перед запуском задайте строку подключения и отдельный JWT-секрет длиной не менее 32 байт.
 
-PowerShell:
-~~~powershell
-$env:ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=course_profile_app;Username=postgres;Password=ВАШ_ПАРОЛЬ"
-$env:Jwt__Key="LOCAL_ONLY_CHANGE_THIS_TO_A_RANDOM_SECRET_32_BYTES_MIN"
-~~~
-
 В первом терминале:
 ~~~bash
 cd backend
@@ -48,8 +42,6 @@ Swagger доступен по http://localhost:5000/swagger.
 
 
 ## 3. Настройка frontend
-Во втором терминале из корня репозитория:
-
 Во втором терминале:
 ~~~powershell
 cd frontend
