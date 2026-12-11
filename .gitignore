@@ -1,103 +1,18 @@
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[codz]
-*$py.class
-*.so
+# Node / Vue / Vite
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env
 
-# Python packaging and build
-.Python
-build/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-*.manifest
-*.spec
+# .NET
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
 
-# Python tests and tools
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py.cover
-.hypothesis/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.dmypy.json
-dmypy.json
-.pyre/
-.pytype/
-cython_debug/
-.ipynb_checkpoints
-profile_default/
-ipython_config.py
-
-# Python environments
-.env
-.envrc
-.venv/
-venv/
-ENV/
-env.bak/
-venv.bak/
-.pdm-python
-.pdm-build/
-.pixi/
-__pypackages__/
-
-# Python frameworks and tools
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-instance/
-.webassets-cache
-.scrapy
-.pybuilder/
-target/
-.tox/
-.nox/
-.streamlit/secrets.toml
-.abstra/
-.marimo/
-
-# Editors and operating systems
+# Editors / OS
 .idea/
 .vscode/
 .DS_Store
 *.log
-tempCodeRunnerFile.py
-.pypirc
-
-# Node / Vue / Vite
-node_modules/
-frontend/node_modules/
-frontend/dist/
-frontend/.vite/
-
-# Локальные настройки API
-frontend/.env
-
-# .NET build output
-**/bin/
-**/obj/
-
-# Visual Studio / Rider local files
-.vs/
-*.user
-*.suo

@@ -68,19 +68,37 @@ public sealed class InitialEfCore : Migration
         migrationBuilder.CreateIndex("IX_activities_created_by_user_id", "activities", "created_by_user_id");
         migrationBuilder.CreateIndex("IX_activities_assignee_user_id", "activities", "assignee_user_id");
 
-        migrationBuilder.InsertData("users", new[] { "id", "full_name", "login", "role" }, new object[,]
-        {
-            { 1, "Андрей Карабаев", "andrey.student", "Student" },
-            { 2, "Иван Петров", "ivan.reviewer", "Reviewer" },
-            { 3, "Мария Сидорова", "maria.manager", "Manager" }
-        });
+        migrationBuilder.InsertData(
+            table: "users",
+            columns: new[] { "id", "full_name", "login", "role" },
+            columnTypes: new[]
+            {
+                "integer",
+                "character varying(160)",
+                "character varying(80)",
+                "text"
+            },
+            values: new object[,]
+            {
+                { 1, "Андрей Карабаев", "andrey.student", "Student" },
+                { 2, "Иван Петров", "ivan.reviewer", "Reviewer" },
+                { 3, "Мария Сидорова", "maria.manager", "Manager" }
+            });
 
-        migrationBuilder.InsertData("categories", new[] { "id", "name" }, new object[,]
-        {
-            { 1, "Учебная деятельность" },
-            { 2, "Научная деятельность" },
-            { 3, "Проектная деятельность" }
-        });
+        migrationBuilder.InsertData(
+            table: "categories",
+            columns: new[] { "id", "name" },
+            columnTypes: new[]
+            {
+                "integer",
+                "character varying(100)"
+            },
+            values: new object[,]
+            {
+                { 1, "Учебная деятельность" },
+                { 2, "Научная деятельность" },
+                { 3, "Проектная деятельность" }
+            });
 
         // Explicit seed IDs must advance PostgreSQL identity sequences.
         migrationBuilder.Sql("SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT MAX(id) FROM users));");

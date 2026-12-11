@@ -11,7 +11,7 @@ var cs=b.Configuration.GetConnectionString("DefaultConnection")??throw new Inval
 var secret=b.Configuration["Jwt:Key"];
 if(string.IsNullOrWhiteSpace(secret)||Encoding.UTF8.GetByteCount(secret)<32)throw new InvalidOperationException("Set Jwt__Key to at least 32 bytes.");
 b.Services.AddDbContext<AppDbContext>(o=>o.UseNpgsql(cs));
-b.Services.AddScoped<TicketService>();b.Services.AddScoped<IPasswordHasher<User>,PasswordHasher<User>>();
+b.Services.AddScoped<TicketService>();b.Services.AddScoped<IPasswordHasher<User>,PasswordHasher<User>>();b.Services.AddScoped<IAppInfoService, AppInfoService>();
 b.Services.AddControllers();b.Services.AddProblemDetails();b.Services.AddEndpointsApiExplorer();b.Services.AddSwaggerGen();
 b.Services.AddCors(o=>o.AddPolicy("Frontend",p=>p.WithOrigins("http://localhost:5173","http://127.0.0.1:5173").AllowAnyHeader().AllowAnyMethod()));
 var issuer=b.Configuration["Jwt:Issuer"]??"web-labs";var audience=b.Configuration["Jwt:Audience"]??"web-labs-client";
