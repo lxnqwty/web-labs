@@ -48,19 +48,20 @@ function canProcess(item) {
           </td>
           <td><span class="category">{{ categoryName(item.categoryId) }}</span></td>
           <td>
-            <template v-if="auth.user?.role === 'Manager'">
-              <div class="row-actions">
-                <select class="row-select" :value="selectedReviewer(item)" aria-label="Проверяющий"
+            <template v-if="auth?.user?.role === 'Manager'">
+              <div v-if="reviewers.length" class="row-actions">
+                <select class="row-select" :value="selectedReviewer(item)" aria-label="Исполнитель"
                   @change="setReviewer(item.id, $event.target.value)">
                   <option value="">Не назначен</option>
                   <option v-for="reviewer in reviewers" :key="reviewer.id" :value="reviewer.id">
                     {{ reviewer.fullName }}
                   </option>
                 </select>
-                <button class="small-action" type="button" :disabled="!selectedReviewer(item)" @click="assign(item)">
+                <button class="small-action" type="button" :disabled="!reviewers.some(reviewer => reviewer.id === Number(selectedReviewer(item)))" @click="assign(item)">
                   Назначить
                 </button>
               </div>
+              <span v-else class="subline">Нет доступных исполнителей</span>
             </template>
             <span v-else class="subline">
               {{ item.assigneeUserId ? `ID пользователя ${item.assigneeUserId}` : 'Не назначен' }}

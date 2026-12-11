@@ -28,5 +28,39 @@ app.MapPost("/api/auth/login",(LoginDto dto,AppDbContext db,IPasswordHasher<User
 });
 app.MapGet("/health",()=>Results.Text("ok"));app.MapGet("/ready",async(AppDbContext db)=>await db.Database.CanConnectAsync()?Results.Ok(new{status="ready"}):Results.Problem("PostgreSQL недоступен.",statusCode:503));app.MapGet("/info",(IAppInfoService s)=>Results.Ok(s.GetInfo()));
 await Seed(app);app.Run();
-static async Task Seed(WebApplication app){await using var scope=app.Services.CreateAsyncScope();var db=scope.ServiceProvider.GetRequiredService<AppDbContext>();var h=scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();var demo=new Dictionary<string,string>{{"andrey.student","Student123!"},{"ivan.reviewer","Reviewer123!"},{"maria.manager","Manager123!"}};foreach(var u in await db.Users.ToListAsync())if(demo.TryGetValue(u.Login,out var p)&&string.IsNullOrEmpty(u.PasswordHash))u.PasswordHash=h.HashPassword(u,p);if(db.ChangeTracker.HasChanges())await db.SaveChangesAsync();}
+static async Task Seed(WebApplication app)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
+    var demoUsers = new[]
+    {
+        (Login: "andrey.student", FullName: "Андрей Карабаев", Role: "Student", Password: "Student123!"),
+        (Login: "ivan.reviewer", FullName: "Иван Петров", Role: "Reviewer", Password: "Reviewer123!"),
+        (Login: "maria.manager", FullName: "Мария Сидорова", Role: "Manager", Password: "Manager123!")
+    };
+
+    foreach (var demo in demoUsers)
+    {
+        var user = await db.Users.SingleOrDefaultAsync(x => x.Login == demo.Login);
+        if (user is null)
+        {
+            user = new User
+            {
+                Login = demo.Login,
+                FullName = demo.FullName,
+                Role = demo.Role
+            };
+            user.PasswordHash = hasher.HashPassword(user, demo.Password);
+            db.Users.Add(user);
+        }
+        else if (string.IsNullOrEmpty(user.PasswordHash))
+        {
+            user.PasswordHash = hasher.HashPassword(user, demo.Password);
+        }
+    }
+
+    if (db.ChangeTracker.HasChanges())
+        await db.SaveChangesAsync();
+}
 record LoginDto(string Login,string Password);

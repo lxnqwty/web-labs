@@ -97,7 +97,7 @@ onMounted(loadTickets)
 
     <section class="panel" aria-labelledby="activity-title">
       <div class="panel-head">
-        <div><h2 id="activity-title">История активностей</h2><p>Данные загружаются из PostgreSQL через API.</p></div>
+        <div><h2 id="activity-title">История активностей</h2></div>
         <label v-if="screen === 'data'" class="search">
           ⌕ <input v-model="search" type="search" placeholder="Поиск по номеру или теме" aria-label="Поиск по номеру или теме">
         </label>
@@ -123,7 +123,6 @@ onMounted(loadTickets)
           @assign="assignActivity" @change-status="updateStatus" />
         <div class="panel-foot">
           Показано записей: <strong>{{ visibleActivities.length }}</strong>
-          <span>id и номер назначаются сервером</span>
         </div>
       </template>
       <div v-else class="api-state api-state-error" role="alert">
@@ -131,6 +130,5 @@ onMounted(loadTickets)
         <button class="primary" type="button" @click="loadTickets">Повторить загрузку</button>
       </div>
     </section>
-    <p class="footnote">После создания сверьте один и тот же id в UI, Network и SQL.</p>
   </section>
 </template>

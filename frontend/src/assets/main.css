@@ -36,3 +36,5 @@
 .secondary-action{background:#fff0f0;color:#bd5555}
 .action-error{margin:0 20px 12px}
 @media(max-width:900px){.row-select{max-width:115px}.small-action{font-size:8px;padding:0 6px}}
+
+.logout-button{margin-left:auto;height:30px;padding:0 12px;border:1px solid #e1e8ff;border-radius:7px;background:#f2f5ff;color:#315be9;font-size:10px;font-weight:700;transition:background .15s,border-color .15s}.logout-button:hover{background:#e8eeff;border-color:#cdd9ff}.logout-button:focus-visible{outline:3px solid #a9bbff;outline-offset:2px}
