@@ -10,6 +10,7 @@ const search = ref('')
 const screen = ref('loading')
 const loadError = ref('')
 const actionError = ref('')
+const actionNotice = ref('')
 const reviewers = ref([])
 const filters = ['Все', 'New', 'InProgress', 'Closed', 'Cancelled']
 
@@ -55,11 +56,14 @@ async function loadTickets() {
 
 async function assignActivity({ id, reviewerId }) {
   actionError.value = ''
+  actionNotice.value = ''
+  const reviewer = reviewers.value.find(item => Number(item.id) === Number(reviewerId))
   try {
-    await assignTicket(id, reviewerId)
+    const updated = await assignTicket(id, reviewerId)
     await loadTickets()
+    actionNotice.value = `Для активности №${updated.number ?? id} назначен исполнитель: ${reviewer?.fullName || 'выбранный пользователь'}.`
   } catch (error) {
-    actionError.value = error.message || 'Не удалось назначить проверяющего.'
+    actionError.value = error.message || 'Не удалось назначить исполнителя.'
   }
 }
 
@@ -104,6 +108,7 @@ onMounted(loadTickets)
       </div>
 
       <p v-if="actionError" class="api-form-error action-error" role="alert">{{ actionError }}</p>
+      <p v-if="actionNotice" class="action-success" role="status">{{ actionNotice }}</p>
 
       <div v-if="screen === 'loading'" class="api-state" role="status" aria-live="polite">
         <span class="state-spinner" aria-hidden="true"></span><strong>Загрузка активностей…</strong>

@@ -57,10 +57,13 @@ function canProcess(item) {
                     {{ reviewer.fullName }}
                   </option>
                 </select>
-                <button class="small-action" type="button" :disabled="!reviewers.some(reviewer => reviewer.id === Number(selectedReviewer(item)))" @click="assign(item)">
+                <button class="small-action" type="button" :disabled="!reviewers.some(reviewer => Number(reviewer.id) === Number(selectedReviewer(item)))" @click="assign(item)">
                   Назначить
                 </button>
               </div>
+              <small v-if="item.assigneeUserId" class="subline assigned-label">
+                Назначен: {{ reviewers.find(reviewer => Number(reviewer.id) === Number(item.assigneeUserId))?.fullName || 'Исполнитель' }}
+              </small>
               <span v-else class="subline">Нет доступных исполнителей</span>
             </template>
             <span v-else class="subline">
