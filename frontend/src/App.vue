@@ -8,12 +8,12 @@ const pageTitle = computed(() => route.meta.title ?? 'Цифровой проф�
 </script>
 
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'login-layout': route.name === 'login' }">
     <AppHeader />
     <main class="main-content">
       <header class="topbar">
         <div class="crumb">Рабочее пространство <span>/</span> <strong>{{ pageTitle }}</strong></div>
-        <div class="mode"><i></i> Демонстрационный режим <span class="avatar">АК</span></div>
+        <div v-if="route.name !== 'login'" class="mode"><i></i> Демонстрационный режим <span class="avatar">АК</span></div>
       </header>
       <div class="page">
         <div v-if="notice" class="notice" role="status"><span>✓</span><p>{{ notice }}</p><button type="button" aria-label="Закрыть" @click="notice = ''">×</button></div>

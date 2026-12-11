@@ -40,3 +40,16 @@
 .logout-button{margin-left:auto;height:30px;padding:0 12px;border:1px solid #e1e8ff;border-radius:7px;background:#f2f5ff;color:#315be9;font-size:10px;font-weight:700;transition:background .15s,border-color .15s}.logout-button:hover{background:#e8eeff;border-color:#cdd9ff}.logout-button:focus-visible{outline:3px solid #a9bbff;outline-offset:2px}
 
 .action-success{margin:0 20px 12px;padding:10px 12px;border:1px solid #d8efdf;border-radius:7px;background:#f1faf4;color:#287a45;font-size:11px;font-weight:600}
+
+/* Центрирование страницы авторизации без зарезервированного места под скрытую боковую панель */
+.app-shell.login-layout .main-content{margin-left:0;width:100%;min-height:100vh}
+.app-shell.login-layout .topbar{padding:0 clamp(20px,5vw,64px)}
+.app-shell.login-layout .page{width:100%;max-width:none;min-height:calc(100vh - 122px);padding:30px 24px;display:flex;align-items:center;justify-content:center}
+.app-shell.login-layout .login-area{width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+.app-shell.login-layout .login-card{width:min(420px,100%);padding:38px 40px;border-radius:16px}
+.app-shell.login-layout footer{padding:16px clamp(20px,5vw,64px)}
+@media(max-width:720px){
+  .app-shell.login-layout .topbar{height:52px;padding:0 17px}
+  .app-shell.login-layout .page{min-height:calc(100vh - 108px);padding:22px 16px}
+  .app-shell.login-layout .login-card{padding:30px 24px}
+}
