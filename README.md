@@ -21,34 +21,52 @@ CREATE DATABASE course_profile_app;
 Таблицы и демонстрационные записи создаются EF Core миграциями.
 
 ## 2. Настройка backend
-Перед запуском задайте строку подключения и отдельный JWT-секрет длиной не менее 32 байт.
+Секреты и строка подключения не хранятся в Git. Перед запуском задайте переменные окружения.
 
-В первом терминале:
-~~~bash
+В PowerShell:
+
+~~~powershell
 cd backend
+$env:ConnectionStrings__DefaultConnection = "Host=localhost;Port=5432;Database=course_profile_app;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+$env:Jwt__Key = "СЛУЧАЙНЫЙ_СЕКРЕТ_НЕ_МЕНЕЕ_32_БАЙТ"
 dotnet restore
 dotnet tool install --global dotnet-ef --version 8.0.11
 dotnet ef database update
 dotnet run
 ~~~
 
+В Bash:
+
+~~~bash
+cd backend
+export ConnectionStrings__DefaultConnection='Host=localhost;Port=5432;Database=course_profile_app;Username=postgres;Password=ВАШ_ПАРОЛЬ'
+export Jwt__Key='СЛУЧАЙНЫЙ_СЕКРЕТ_НЕ_МЕНЕЕ_32_БАЙТ'
+dotnet restore
+dotnet tool install --global dotnet-ef --version 8.0.11
+dotnet ef database update
+dotnet run
+~~~
+
+Вместо переменных окружения можно использовать локальный appsettings.Development.json, скопировав пример из appsettings.Development.json.example. Не добавляйте заполненный локальный файл в Git.
+
 Backend запускается на http://localhost:5000.
 
-Swagger доступен по http://localhost:5000/swagger. 
+Swagger доступен по http://localhost:5000/swagger.
 
-Проверка процесса: http://localhost:5000/health. 
+Проверка процесса: http://localhost:5000/health.
 
 Проверка доступности PostgreSQL: http://localhost:5000/ready.
 
-
 ## 3. Настройка frontend
 Во втором терминале:
+
 ~~~powershell
 cd frontend
 copy .env.example .env
 ~~~
 
 Затем в том же каталоге frontend выполните:
+
 ~~~bash
 npm install
 npm run dev
@@ -67,6 +85,7 @@ npm run dev
 
 ## 5. Документация
 - Каталог отчётов ЛР1–ЛР13 и проектных материалов: docs/README.md.
+- Техническое задание ЛР1: docs/lab-01-requirements.md.
 - Сквозной чеклист и контрольный SQL: docs/acceptance-check.md.
 - Чеклист предзащиты и план демо: docs/predefense-check.md.
 - Шаблон пояснительной записки: docs/kursovaya-zapiska.md.

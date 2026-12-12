@@ -9,7 +9,7 @@ namespace backend.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/tickets")]
-public sealed class TicketsController(TicketService ticketService, ILogger<TicketsController> logger) : ControllerBase
+public sealed class TicketsController(TicketService ticketService) : ControllerBase
 {
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -31,16 +31,8 @@ public sealed class TicketsController(TicketService ticketService, ILogger<Ticke
     [Authorize(Roles = "Student")]
     public IActionResult Create(CreateTicketRequest request)
     {
-        try
-        {
-            var ticket = ticketService.Create(request, CurrentUserId);
-            return CreatedAtAction(nameof(GetById), new { id = ticket.Id }, ticket);
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(exception, "Create activity failed");
-            return Problem(statusCode: 500, title: "Не удалось создать запись.");
-        }
+        var ticket = ticketService.Create(request, CurrentUserId);
+        return CreatedAtAction(nameof(GetById), new { id = ticket.Id }, ticket);
     }
 
     [HttpPatch("{id:int}/assignee")]
@@ -49,6 +41,7 @@ public sealed class TicketsController(TicketService ticketService, ILogger<Ticke
     {
         var ticket = ticketService.Assign(id, request.AssigneeUserId, out var error);
         if (ticket is not null) return Ok(ticket);
+
         return error == "Запись не найдена."
             ? NotFound(new { title = error })
             : BadRequest(new { title = error });
@@ -58,11 +51,18 @@ public sealed class TicketsController(TicketService ticketService, ILogger<Ticke
     [Authorize(Roles = "Reviewer")]
     public IActionResult ChangeStatus(int id, ChangeTicketStatusRequest request)
     {
-        if (ticketService.GetById(id) is null) return NotFound();
-        if (!ticketService.TryChangeStatus(id, request.Status, CurrentUserId, out var ticket, out var error))
-            return error == "Изменять статус может только назначенный исполнитель."
-                ? Forbid()
-                : Conflict(new { title = error });
-        return Ok(ticket);
+        var result = ticketService.TryChangeStatus(id, request.Status, CurrentUserId);
+
+        return result.Code switch
+        {
+            StatusChangeResultCode.Ok => Ok(result.Response),
+            StatusChangeResultCode.NotFound => NotFound(new { title = result.Message }),
+            StatusChangeResultCode.Forbidden => Problem(
+                statusCode: StatusCodes.Status403Forbidden,
+                title: "Недостаточно прав.",
+                detail: result.Message),
+            StatusChangeResultCode.Conflict => Conflict(new { title = result.Message }),
+            _ => Problem(statusCode: StatusCodes.Status500InternalServerError, title: "Не удалось обработать запрос.")
+        };
     }
 }

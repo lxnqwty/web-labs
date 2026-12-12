@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using backend.Data;
 using backend.Dtos;
 using backend.Models;
@@ -7,17 +8,32 @@ namespace backend.Services;
 
 public sealed class TicketService(AppDbContext db)
 {
+    private static readonly Expression<Func<Ticket, TicketResponse>> ResponseProjection = activity =>
+        new TicketResponse(
+            activity.Id,
+            activity.Number,
+            activity.Title,
+            activity.CategoryId,
+            activity.Category.Name,
+            activity.Description,
+            activity.Status,
+            activity.AssigneeUserId,
+            activity.AssigneeUser == null ? null : activity.AssigneeUser.FullName,
+            activity.CreatedByUserId,
+            activity.CreatedByUser.FullName,
+            activity.CreatedAt);
+
     public IReadOnlyList<TicketResponse> GetAll() =>
         db.Activities.AsNoTracking()
             .OrderByDescending(x => x.CreatedAt)
             .ThenByDescending(x => x.Id)
-            .Select(x => new TicketResponse(x.Id, x.Number, x.Title, x.CategoryId, x.Description, x.Status, x.AssigneeUserId))
+            .Select(ResponseProjection)
             .ToArray();
 
     public TicketResponse? GetById(int id) =>
         db.Activities.AsNoTracking()
             .Where(x => x.Id == id)
-            .Select(x => new TicketResponse(x.Id, x.Number, x.Title, x.CategoryId, x.Description, x.Status, x.AssigneeUserId))
+            .Select(ResponseProjection)
             .FirstOrDefault();
 
     public IReadOnlyList<ReviewerResponse> GetReviewers() =>
@@ -38,9 +54,11 @@ public sealed class TicketService(AppDbContext db)
             CreatedAt = DateTime.UtcNow,
             CreatedByUserId = userId
         };
+
         db.Activities.Add(activity);
         db.SaveChanges();
-        return ToResponse(activity);
+
+        return GetById(activity.Id)!;
     }
 
     public TicketResponse? Assign(int id, int reviewerId, out string? error)
@@ -51,34 +69,33 @@ public sealed class TicketService(AppDbContext db)
             error = "Запись не найдена.";
             return null;
         }
+
         if (!db.Users.Any(x => x.Id == reviewerId && x.Role == "Reviewer"))
         {
             error = "Исполнитель должен иметь роль Reviewer.";
             return null;
         }
+
         activity.AssigneeUserId = reviewerId;
         if (activity.Status == "New")
             activity.Status = "InProgress";
+
         db.SaveChanges();
         error = null;
-        return ToResponse(activity);
+        return GetById(id);
     }
 
-    public bool TryChangeStatus(int id, string status, int userId, out TicketResponse? response, out string? error)
+    public StatusChangeResult TryChangeStatus(int id, string status, int userId)
     {
         var activity = db.Activities.FirstOrDefault(x => x.Id == id);
         if (activity is null)
-        {
-            response = null;
-            error = "Запись не найдена.";
-            return false;
-        }
+            return new(StatusChangeResultCode.NotFound, null, "Запись не найдена.");
+
+        if (activity.AssigneeUserId is null)
+            return new(StatusChangeResultCode.Conflict, null, "Сначала назначьте исполнителя.");
+
         if (activity.AssigneeUserId != userId)
-        {
-            response = null;
-            error = "Изменять статус может только назначенный исполнитель.";
-            return false;
-        }
+            return new(StatusChangeResultCode.Forbidden, null, "Изменять статус может только назначенный исполнитель.");
 
         var validTransition =
             (status == "InProgress" && activity.Status == "New") ||
@@ -86,19 +103,24 @@ public sealed class TicketService(AppDbContext db)
             (status == "Cancelled" && (activity.Status == "New" || activity.Status == "InProgress"));
 
         if (!validTransition)
-        {
-            response = null;
-            error = "Недопустимый переход статуса.";
-            return false;
-        }
+            return new(StatusChangeResultCode.Conflict, null, "Недопустимый переход статуса.");
 
         activity.Status = status;
         db.SaveChanges();
-        response = ToResponse(activity);
-        error = null;
-        return true;
-    }
 
-    private static TicketResponse ToResponse(Ticket activity) =>
-        new(activity.Id, activity.Number, activity.Title, activity.CategoryId, activity.Description, activity.Status, activity.AssigneeUserId);
+        return new(StatusChangeResultCode.Ok, GetById(id), null);
+    }
 }
+
+public enum StatusChangeResultCode
+{
+    Ok,
+    NotFound,
+    Forbidden,
+    Conflict
+}
+
+public sealed record StatusChangeResult(
+    StatusChangeResultCode Code,
+    TicketResponse? Response,
+    string? Message);

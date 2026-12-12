@@ -1,7 +1,7 @@
 <script setup>
 import { reactive } from 'vue'
 import { auth } from '../auth.js'
-import { categories, statusLabels } from '../ticketsStore.js'
+import { statusLabels } from '../ticketsStore.js'
 
 defineProps({
   items: { type: Array, required: true },
@@ -11,9 +11,6 @@ defineProps({
 const emit = defineEmits(['assign', 'change-status'])
 const selectedReviewers = reactive({})
 
-function categoryName(id) {
-  return categories.find(category => category.id === Number(id))?.name ?? `Категория ${id}`
-}
 function selectedReviewer(item) {
   return selectedReviewers[item.id] ?? String(item.assigneeUserId ?? '')
 }
@@ -46,7 +43,7 @@ function canProcess(item) {
             <strong class="activity-name">{{ item.title }}</strong>
             <small class="subline">{{ item.description }}</small>
           </td>
-          <td><span class="category">{{ categoryName(item.categoryId) }}</span></td>
+          <td><span class="category">{{ item.categoryName || ('Категория ' + item.categoryId) }}</span></td>
           <td>
             <template v-if="auth?.user?.role === 'Manager'">
               <div v-if="reviewers.length" class="row-actions">
@@ -62,12 +59,12 @@ function canProcess(item) {
                 </button>
               </div>
               <small v-if="item.assigneeUserId" class="subline assigned-label">
-                Назначен: {{ reviewers.find(reviewer => Number(reviewer.id) === Number(item.assigneeUserId))?.fullName || 'Исполнитель' }}
+                Назначен: {{ item.assigneeFullName || 'Исполнитель' }}
               </small>
               <span v-else class="subline">Нет доступных исполнителей</span>
             </template>
             <span v-else class="subline">
-              {{ item.assigneeUserId ? `ID пользователя ${item.assigneeUserId}` : 'Не назначен' }}
+              {{ item.assigneeFullName || (item.assigneeUserId ? ('ID пользователя ' + item.assigneeUserId) : 'Не назначен') }}
             </span>
           </td>
           <td>

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 var b=WebApplication.CreateBuilder(args);
-var cs=b.Configuration.GetConnectionString("DefaultConnection")??throw new InvalidOperationException("Set ConnectionStrings:DefaultConnection.");
+var cs=b.Configuration.GetConnectionString("DefaultConnection");if(string.IsNullOrWhiteSpace(cs))throw new InvalidOperationException("Set ConnectionStrings:DefaultConnection.");
 var secret=b.Configuration["Jwt:Key"];
 if(string.IsNullOrWhiteSpace(secret)||Encoding.UTF8.GetByteCount(secret)<32)throw new InvalidOperationException("Set Jwt__Key to at least 32 bytes.");
 b.Services.AddDbContext<AppDbContext>(o=>o.UseNpgsql(cs));

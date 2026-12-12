@@ -2,8 +2,11 @@
   "ConnectionStrings": {
     "DefaultConnection": "Host=localhost;Port=5432;Database=course_profile_app;Username=postgres;Password={PUT_YOUR_PASSWORD_HERE}"
   },
-  "Tickets": {
-    "DefaultCreatedByUserId": 1
+  "Jwt": {
+    "Key": "{PUT_YOUR_RANDOM_SECRET_AT_LEAST_32_BYTES_HERE}",
+    "Issuer": "web-labs",
+    "Audience": "web-labs-client",
+    "LifetimeMinutes": 120
   },
   "Logging": {
     "LogLevel": {

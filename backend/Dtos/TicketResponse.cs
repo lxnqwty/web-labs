@@ -5,6 +5,11 @@ public sealed record TicketResponse(
     int Number,
     string Title,
     int CategoryId,
+    string CategoryName,
     string Description,
     string Status,
-    int? AssigneeUserId);
+    int? AssigneeUserId,
+    string? AssigneeFullName,
+    int CreatedByUserId,
+    string CreatedByFullName,
+    DateTime CreatedAt);

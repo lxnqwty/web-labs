@@ -54,12 +54,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.HasCheckConstraint("activities_title_check", "char_length(title) BETWEEN 5 AND 80");
             entity.HasCheckConstraint("activities_description_check", "char_length(description) BETWEEN 10 AND 500");
             entity.HasCheckConstraint("activities_status_check", "status IN ('New', 'InProgress', 'Closed', 'Cancelled')");
-            entity.HasOne(x => x.Category).WithMany(x => x.Activities)
+            entity.HasOne(x => x.Category).WithMany()
                 .HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict);
-            entity.HasOne(x => x.CreatedByUser).WithMany(x => x.CreatedActivities)
+            entity.HasOne(x => x.CreatedByUser).WithMany()
                 .HasForeignKey(x => x.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);
-            entity.HasOne(x => x.AssigneeUser).WithMany(x => x.AssignedActivities)
-                .HasForeignKey(x => x.AssigneeUserId).OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne(x => x.AssigneeUser).WithMany()
+                .HasForeignKey(x => x.AssigneeUserId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }
