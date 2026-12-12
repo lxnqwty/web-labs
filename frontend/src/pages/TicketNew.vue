@@ -34,7 +34,7 @@ async function onCreate() {
     const created = await createTicket({ title, categoryId, description })
     addItem(created)
     form.value = { title: '', categoryId: 1, description: '' }
-    notice.value = `Запись #${created.number} добавлена. Сервер вернул id ${created.id}.`
+    notice.value = `Запись #${created.number} добавлена.`
     router.push('/')
   } catch (error) {
     if (error.status === 400) submitError.value = 'Проверьте поля: сервер отклонил введённые данные.'
@@ -89,8 +89,7 @@ nextTick(() => titleInput.value?.focus())
       </section>
       <aside class="aside">
         <span>✧</span><h3>Поделитесь своими успехами</h3>
-        <p>После сохранения сервер назначит записи уникальные id и номер.</p>
-        <hr><p><strong>Проверка</strong><br>Сверьте id в интерфейсе, ответе POST в Network и таблице activities.</p>
+        <p>Добавляйте достижения и результаты, чтобы сохранить их в цифровом профиле.</p>
       </aside>
     </div>
   </section>
