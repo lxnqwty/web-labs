@@ -57,6 +57,8 @@ public sealed class TicketService(AppDbContext db)
             return null;
         }
         activity.AssigneeUserId = reviewerId;
+        if (activity.Status == "New")
+            activity.Status = "InProgress";
         db.SaveChanges();
         error = null;
         return ToResponse(activity);
