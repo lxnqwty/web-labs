@@ -16,7 +16,7 @@ const pageTitle = computed(() => route.meta.title ?? 'Цифровой проф�
         <div v-if="route.name !== 'login'" class="mode"><i></i> Демонстрационный режим <span class="avatar">АК</span></div>
       </header>
       <div class="page">
-        <div v-if="notice" class="notice" role="status"><span>✓</span><p>{{ notice }}</p><button type="button" aria-label="Закрыть" @click="notice = ''">×</button></div>
+        <div v-if="notice && route.name !== 'login'" class="notice" role="status"><span>✓</span><p>{{ notice }}</p><button type="button" aria-label="Закрыть" @click="notice = ''">×</button></div>
         <router-view />
       </div>
       <footer>© 2026 Цифровой профиль студента</footer>
