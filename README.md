@@ -23,7 +23,7 @@ CREATE DATABASE course_profile_app;
 ## 2. Настройка backend
 Секреты и строка подключения не хранятся в Git. Перед запуском задайте переменные окружения.
 
-В PowerShell:
+В первом терминале
 
 ~~~powershell
 cd backend
@@ -35,19 +35,7 @@ dotnet ef database update
 dotnet run
 ~~~
 
-В Bash:
-
-~~~bash
-cd backend
-export ConnectionStrings__DefaultConnection='Host=localhost;Port=5432;Database=course_profile_app;Username=postgres;Password=ВАШ_ПАРОЛЬ'
-export Jwt__Key='СЛУЧАЙНЫЙ_СЕКРЕТ_НЕ_МЕНЕЕ_32_БАЙТ'
-dotnet restore
-dotnet tool install --global dotnet-ef --version 8.0.11
-dotnet ef database update
-dotnet run
-~~~
-
-Вместо переменных окружения можно использовать локальный appsettings.Development.json, скопировав пример из appsettings.Development.json.example. Не добавляйте заполненный локальный файл в Git.
+Вместо переменных окружения можно использовать локальный appsettings.Development.json, скопировав пример из appsettings.Development.json.example.
 
 Backend запускается на http://localhost:5000.
 
