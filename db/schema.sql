@@ -26,7 +26,7 @@ CREATE TABLE activities (
     status             varchar(20) NOT NULL CHECK (status IN ('New', 'InProgress', 'Closed', 'Cancelled')),
     created_at         timestamptz NOT NULL DEFAULT now(),
     created_by_user_id integer NOT NULL REFERENCES users (id) ON UPDATE CASCADE ON DELETE RESTRICT,
-    assignee_user_id   integer NULL REFERENCES users (id) ON UPDATE CASCADE ON DELETE SET NULL
+    assignee_user_id   integer NULL REFERENCES users (id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
 CREATE UNIQUE INDEX "IX_users_login" ON users (login);
