@@ -20,11 +20,11 @@ b.Services.AddAuthorization();
 var app=b.Build();if(app.Environment.IsDevelopment()){app.UseSwagger();app.UseSwaggerUI();}
 app.UseExceptionHandler();app.UseStatusCodePages();app.UseCors("Frontend");app.UseAuthentication();app.UseAuthorization();app.MapControllers();
 app.MapPost("/api/auth/login",(LoginDto dto,AppDbContext db,IPasswordHasher<User> hasher)=>{
- var u=db.Users.SingleOrDefault(x=>x.Login==dto.Login.Trim());
+ var u=db.Users.Include(x=>x.Role).SingleOrDefault(x=>x.Login==dto.Login.Trim());
  if(u is null||hasher.VerifyHashedPassword(u,u.PasswordHash,dto.Password)==PasswordVerificationResult.Failed)return Results.Unauthorized();
- var claims=new[]{new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier,u.Id.ToString()),new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name,u.FullName),new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role,u.Role),new System.Security.Claims.Claim("login",u.Login)};
+ var claims=new[]{new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier,u.Id.ToString()),new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name,u.FullName),new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role,u.Role.Code),new System.Security.Claims.Claim("login",u.Login)};
  var token=new System.IdentityModel.Tokens.Jwt.JwtSecurityToken(issuer,audience,claims,expires:DateTime.UtcNow.AddHours(2),signingCredentials:new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),SecurityAlgorithms.HmacSha256));
- return Results.Ok(new{token=new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().WriteToken(token),user=new{id=u.Id,fullName=u.FullName,login=u.Login,role=u.Role}});
+ return Results.Ok(new{token=new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().WriteToken(token),user=new{id=u.Id,fullName=u.FullName,login=u.Login,role=u.Role.Code}});
 });
 app.MapGet("/health",()=>Results.Text("ok"));app.MapGet("/ready",async(AppDbContext db)=>await db.Database.CanConnectAsync()?Results.Ok(new{status="ready"}):Results.Problem("PostgreSQL недоступен.",statusCode:503));app.MapGet("/info",(IAppInfoService s)=>Results.Ok(s.GetInfo()));
 await Seed(app);app.Run();
@@ -35,9 +35,9 @@ static async Task Seed(WebApplication app)
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
     var demoUsers = new[]
     {
-        (Login: "andrey.student", FullName: "Андрей Карабаев", Role: "Student", Password: "Student123!"),
-        (Login: "ivan.reviewer", FullName: "Иван Петров", Role: "Reviewer", Password: "Reviewer123!"),
-        (Login: "maria.manager", FullName: "Мария Сидорова", Role: "Manager", Password: "Manager123!")
+        (Login: "andrey.student", FullName: "Андрей Карабаев", RoleCode: "Student", Password: "Student123!"),
+        (Login: "ivan.reviewer", FullName: "Иван Петров", RoleCode: "Reviewer", Password: "Reviewer123!"),
+        (Login: "maria.manager", FullName: "Мария Сидорова", RoleCode: "Manager", Password: "Manager123!")
     };
 
     foreach (var demo in demoUsers)
@@ -49,7 +49,7 @@ static async Task Seed(WebApplication app)
             {
                 Login = demo.Login,
                 FullName = demo.FullName,
-                Role = demo.Role
+                RoleId = await db.Roles.Where(x => x.Code == demo.RoleCode).Select(x => x.Id).SingleAsync()
             };
             user.PasswordHash = hasher.HashPassword(user, demo.Password);
             db.Users.Add(user);
