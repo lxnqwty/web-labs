@@ -88,9 +88,26 @@ public sealed class TicketService(AppDbContext db)
 
     public StatusChangeResult TryChangeStatus(int id, string status, int userId)
     {
-        var activity = db.Activities.Include(x => x.Status).FirstOrDefault(x => x.Id == id);
-        if (activity is null)
+        var activityData = db.Activities
+            .Where(x => x.Id == id)
+            .Select(x => new
+            {
+                Activity = x,
+                CurrentStatus = x.Status.Code,
+                CategoryName = x.Category.Name,
+                AssigneeFullName = x.AssigneeUser == null ? null : x.AssigneeUser.FullName,
+                CreatedByFullName = x.CreatedByUser.FullName,
+                TargetStatusId = db.Statuses
+                    .Where(s => s.Code == status)
+                    .Select(s => (int?)s.Id)
+                    .FirstOrDefault()
+            })
+            .FirstOrDefault();
+
+        if (activityData is null)
             return new(StatusChangeResultCode.NotFound, null, "Запись не найдена.");
+
+        var activity = activityData.Activity;
 
         if (activity.AssigneeUserId is null)
             return new(StatusChangeResultCode.Conflict, null, "Сначала назначьте исполнителя.");
@@ -99,17 +116,31 @@ public sealed class TicketService(AppDbContext db)
             return new(StatusChangeResultCode.Forbidden, null, "Изменять статус может только назначенный исполнитель.");
 
         var validTransition =
-            (status == "InProgress" && activity.Status.Code == "New") ||
-            (status == "Closed" && activity.Status.Code == "InProgress") ||
-            (status == "Cancelled" && (activity.Status.Code == "New" || activity.Status.Code == "InProgress"));
+            (status == "InProgress" && activityData.CurrentStatus == "New") ||
+            (status == "Closed" && activityData.CurrentStatus == "InProgress") ||
+            (status == "Cancelled" && (activityData.CurrentStatus == "New" || activityData.CurrentStatus == "InProgress"));
 
-        if (!validTransition)
+        if (!validTransition || activityData.TargetStatusId is null)
             return new(StatusChangeResultCode.Conflict, null, "Недопустимый переход статуса.");
 
-        activity.StatusId = db.Statuses.Where(x => x.Code == status).Select(x => x.Id).Single();
+        activity.StatusId = activityData.TargetStatusId.Value;
         db.SaveChanges();
 
-        return new(StatusChangeResultCode.Ok, GetById(id), null);
+        var response = new TicketResponse(
+            activity.Id,
+            activity.Number,
+            activity.Title,
+            activity.CategoryId,
+            activityData.CategoryName,
+            activity.Description,
+            status,
+            activity.AssigneeUserId,
+            activityData.AssigneeFullName,
+            activity.CreatedByUserId,
+            activityData.CreatedByFullName,
+            activity.CreatedAt);
+
+        return new(StatusChangeResultCode.Ok, response, null);
     }
 }
 
