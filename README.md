@@ -28,14 +28,13 @@ CREATE DATABASE course_profile_app;
 ~~~powershell
 cd backend
 $env:ConnectionStrings__DefaultConnection = "Host=localhost;Port=5432;Database=course_profile_app;Username=postgres;Password=ВАШ_ПАРОЛЬ"
-$env:Jwt__Key = "СЛУЧАЙНЫЙ_СЕКРЕТ_НЕ_МЕНЕЕ_32_БАЙТ"
 dotnet restore
 dotnet tool install --global dotnet-ef --version 8.0.11
 dotnet ef database update
 dotnet run
 ~~~
 
-Вместо переменных окружения можно использовать локальный appsettings.Development.json, скопировав пример из appsettings.Development.json.example.
+Вместо переменной окружения можно использовать локальный appsettings.Development.json, скопировав пример из appsettings.Development.json.example. После входа backend устанавливает подписанную HttpOnly cookie; frontend отправляет её автоматически.
 
 Backend запускается на http://localhost:5000.
 
@@ -62,7 +61,11 @@ npm run dev
 
 Откройте http://localhost:5173.
 
-## 4. Учебные аккаунты
+## 4. Аутентификация и учебные аккаунты
+
+Вход выполняется через POST /api/auth/login. Сервер устанавливает подписанную cookie `.WebLabs.Auth` с флагами HttpOnly и SameSite=Lax. Токен в sessionStorage или заголовке Authorization не используется. Выход выполняется через POST /api/auth/logout.
+
+## 5. Учебные аккаунты
 | Логин | Пароль | Роль |
 |---|---|---|
 | andrey.student | Student123! | Student |
@@ -71,7 +74,7 @@ npm run dev
 
 Учётные данные предназначены только для локального учебного стенда.
 
-## 5. Документация
+## 6. Документация
 - Каталог отчётов ЛР1–ЛР13 и проектных материалов: docs/README.md.
 - Техническое задание ЛР1: docs/lab-01-requirements.md.
 - Сквозной чеклист и контрольный SQL: docs/acceptance-check.md.

@@ -32,7 +32,7 @@
 11. [ ] Перезапустить backend, обновить список и убедиться, что запись не исчезла.
 
 ## Безопасность
-- [ ] POST /api/tickets без Authorization возвращает 401.
+- [ ] POST /api/tickets без действующей HttpOnly cookie возвращает 401.
 - [ ] Запрос изменения статуса от пользователя с ролью Student/Manager возвращает 403.
 - [ ] PATCH /api/tickets/{id}/status от Reviewer, который не назначен на эту запись, возвращает 403.
 
@@ -63,6 +63,6 @@ WHERE a.id = <ID_ИЗ_UI>;
 | Network, PATCH assignee | HTTP: ______ / assignee_user_id: ______ |
 | Network, PATCH status | HTTP: ______ / status: ______ |
 | PostgreSQL | id: ______ / number: ______ / status: ______ |
-| POST без токена | HTTP: ______ |
+| POST без cookie | HTTP: ______ |
 | Чужая запись | HTTP: ______ / тестовые пользователи: ______ |
 | После рестарта API | запись найдена: да / нет |

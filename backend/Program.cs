@@ -1,33 +1,140 @@
-using System.Text;
+using System.Security.Claims;
 using backend.Data;
 using backend.Models;
 using backend.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-var b=WebApplication.CreateBuilder(args);
-var cs=b.Configuration.GetConnectionString("DefaultConnection");if(string.IsNullOrWhiteSpace(cs))throw new InvalidOperationException("Set ConnectionStrings:DefaultConnection.");
-var secret=b.Configuration["Jwt:Key"];
-if(string.IsNullOrWhiteSpace(secret)||Encoding.UTF8.GetByteCount(secret)<32)throw new InvalidOperationException("Set Jwt__Key to at least 32 bytes.");
-b.Services.AddDbContext<AppDbContext>(o=>o.UseNpgsql(cs));
-b.Services.AddScoped<TicketService>();b.Services.AddScoped<IPasswordHasher<User>,PasswordHasher<User>>();b.Services.AddScoped<IAppInfoService, AppInfoService>();
-b.Services.AddControllers();b.Services.AddProblemDetails();b.Services.AddEndpointsApiExplorer();b.Services.AddSwaggerGen();
-b.Services.AddCors(o=>o.AddPolicy("Frontend",p=>p.WithOrigins("http://localhost:5173","http://127.0.0.1:5173").AllowAnyHeader().AllowAnyMethod()));
-var issuer=b.Configuration["Jwt:Issuer"]??"web-labs";var audience=b.Configuration["Jwt:Audience"]??"web-labs-client";
-b.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o=>o.TokenValidationParameters=new TokenValidationParameters{ValidateIssuer=true,ValidIssuer=issuer,ValidateAudience=true,ValidAudience=audience,ValidateIssuerSigningKey=true,IssuerSigningKey=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),ValidateLifetime=true,ClockSkew=TimeSpan.FromSeconds(30),NameClaimType=System.Security.Claims.ClaimTypes.Name,RoleClaimType=System.Security.Claims.ClaimTypes.Role});
+
+var b = WebApplication.CreateBuilder(args);
+var cs = b.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(cs))
+    throw new InvalidOperationException("Set ConnectionStrings:DefaultConnection.");
+
+b.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(cs));
+b.Services.AddScoped<TicketService>();
+b.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+b.Services.AddScoped<IAppInfoService, AppInfoService>();
+b.Services.AddControllers();
+b.Services.AddProblemDetails();
+b.Services.AddEndpointsApiExplorer();
+b.Services.AddSwaggerGen();
+
+b.Services.AddCors(o => o.AddPolicy("Frontend", p =>
+    p.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials()));
+
+b.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = ".WebLabs.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.IsEssential = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        options.ExpireTimeSpan = TimeSpan.FromHours(2);
+        options.SlidingExpiration = true;
+        options.Events.OnRedirectToLogin = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        };
+    });
+
 b.Services.AddAuthorization();
-var app=b.Build();if(app.Environment.IsDevelopment()){app.UseSwagger();app.UseSwaggerUI();}
-app.UseExceptionHandler();app.UseStatusCodePages();app.UseCors("Frontend");app.UseAuthentication();app.UseAuthorization();app.MapControllers();
-app.MapPost("/api/auth/login",(LoginDto dto,AppDbContext db,IPasswordHasher<User> hasher)=>{
- var u=db.Users.Include(x=>x.Role).SingleOrDefault(x=>x.Login==dto.Login.Trim());
- if(u is null||hasher.VerifyHashedPassword(u,u.PasswordHash,dto.Password)==PasswordVerificationResult.Failed)return Results.Unauthorized();
- var claims=new[]{new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier,u.Id.ToString()),new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name,u.FullName),new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role,u.Role.Code),new System.Security.Claims.Claim("login",u.Login)};
- var token=new System.IdentityModel.Tokens.Jwt.JwtSecurityToken(issuer,audience,claims,expires:DateTime.UtcNow.AddHours(2),signingCredentials:new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),SecurityAlgorithms.HmacSha256));
- return Results.Ok(new{token=new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().WriteToken(token),user=new{id=u.Id,fullName=u.FullName,login=u.Login,role=u.Role.Code}});
+
+var app = b.Build();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.UseCors("Frontend");
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+
+app.MapPost("/api/auth/login", async (
+    LoginDto dto,
+    AppDbContext db,
+    IPasswordHasher<User> hasher,
+    HttpContext http) =>
+{
+    var user = db.Users
+        .Include(x => x.Role)
+        .SingleOrDefault(x => x.Login == dto.Login.Trim());
+
+    if (user is null ||
+        hasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password) == PasswordVerificationResult.Failed)
+        return Results.Unauthorized();
+
+    var claims = new[]
+    {
+        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+        new Claim(ClaimTypes.Name, user.FullName),
+        new Claim(ClaimTypes.Role, user.Role.Code),
+        new Claim("login", user.Login)
+    };
+    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+    await http.SignInAsync(
+        CookieAuthenticationDefaults.AuthenticationScheme,
+        new ClaimsPrincipal(identity));
+
+    return Results.Ok(new
+    {
+        user = new
+        {
+            id = user.Id,
+            fullName = user.FullName,
+            login = user.Login,
+            role = user.Role.Code
+        }
+    });
 });
-app.MapGet("/health",()=>Results.Text("ok"));app.MapGet("/ready",async(AppDbContext db)=>await db.Database.CanConnectAsync()?Results.Ok(new{status="ready"}):Results.Problem("PostgreSQL недоступен.",statusCode:503));app.MapGet("/info",(IAppInfoService s)=>Results.Ok(s.GetInfo()));
-await Seed(app);app.Run();
+
+app.MapGet("/api/auth/me", (ClaimsPrincipal principal) =>
+{
+    var id = int.Parse(principal.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    return Results.Ok(new
+    {
+        user = new
+        {
+            id,
+            fullName = principal.FindFirstValue(ClaimTypes.Name),
+            login = principal.FindFirstValue("login"),
+            role = principal.FindFirstValue(ClaimTypes.Role)
+        }
+    });
+}).RequireAuthorization();
+
+app.MapPost("/api/auth/logout", async (HttpContext http) =>
+{
+    await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.NoContent();
+});
+
+app.MapGet("/health", () => Results.Text("ok"));
+app.MapGet("/ready", async (AppDbContext db) =>
+    await db.Database.CanConnectAsync()
+        ? Results.Ok(new { status = "ready" })
+        : Results.Problem("PostgreSQL недоступен.", statusCode: 503));
+app.MapGet("/info", (IAppInfoService s) => Results.Ok(s.GetInfo()));
+
+await Seed(app);
+app.Run();
+
 static async Task Seed(WebApplication app)
 {
     await using var scope = app.Services.CreateAsyncScope();
@@ -63,4 +170,5 @@ static async Task Seed(WebApplication app)
     if (db.ChangeTracker.HasChanges())
         await db.SaveChangesAsync();
 }
-record LoginDto(string Login,string Password);
+
+record LoginDto(string Login, string Password);

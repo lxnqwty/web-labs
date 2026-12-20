@@ -1,5 +1,5 @@
 import { mockCreateTicket, mockGetTickets } from './mockTickets.js'
-import { auth, clearSession } from '../auth.js'
+import { clearSession } from '../auth.js'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
@@ -27,9 +27,9 @@ async function request(path, options = {}) {
   try {
     response = await fetch(`${baseUrl}${path}`, {
       ...options,
+      credentials: 'include',
       headers: {
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-        ...(auth.value?.token ? { Authorization: `Bearer ${auth.value.token}` } : {}),
         ...options.headers,
       },
     })
@@ -48,6 +48,10 @@ export const login = credentials => request('/api/auth/login', {
   method: 'POST',
   body: JSON.stringify(credentials),
 })
+
+export const getCurrentUser = () => request('/api/auth/me')
+
+export const logout = () => request('/api/auth/logout', { method: 'POST' })
 
 export async function getTickets() {
   if (USE_MOCK) return resolveMock(await mockGetTickets())

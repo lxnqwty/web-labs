@@ -31,10 +31,12 @@
 ## Настройка и запуск
 
 1. Создать базу course_profile_app.
-2. Задать ConnectionStrings__DefaultConnection и Jwt__Key (не менее 32 байт).
+2. Задать ConnectionStrings__DefaultConnection.
 3. Из каталога backend выполнить dotnet restore, dotnet ef database update, dotnet run.
 4. Скопировать frontend/.env.example в frontend/.env, затем выполнить npm install и npm run dev.
 5. Проверить http://localhost:5173, API на http://localhost:5000 и Swagger на /swagger.
+
+Текущая версия использует подписанную HttpOnly cookie для входа; браузер отправляет её с API-запросами автоматически.
 
 ## Проверки и фактические результаты
 
